@@ -1,6 +1,6 @@
 // Spot Chart: GPX spots on a NOAA chart. Build number below; bump it every release (YYYY.MM.DD.n).
 {
-const BUILD = '2026.12.08.2';
+const BUILD = '2026.12.08.3';
 // NOAA Chart Display Service (ENC drawn like a paper chart), asked for one square at a time.
 // Its cached tile path answers 400/404, so each piece is drawn by its export call. Depths in feet (DisplayDepthUnits 2).
 const CHART = 'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export';

@@ -1,5 +1,5 @@
 // Spot Chart service worker: keeps the app and the chart pieces on the phone so it works with no signal.
-const APP_CACHE = 'cv-app-2026.12.08.2';
+const APP_CACHE = 'cv-app-2026.12.08.3';
 const TILE_CACHE = 'cv-tiles-v1';
 const APP_FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
   }
   if (url.origin !== location.origin) return;
   // The app itself: try the network so updates arrive, fall back to the saved copy offshore.
-  e.respondWith(fetch(e.request).then(r => {
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => {
     if (r.ok) caches.open(APP_CACHE).then(c => c.put(e.request, r.clone()));
     return r;
   }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));

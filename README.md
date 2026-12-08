@@ -33,6 +33,6 @@ Live at: https://joethetinbender.github.io/chart-viewer/
 - **GPS needs location permission** for the browser or the home screen app. With the screen off, the GPS stops, same as any web app.
 - **The depth comes from the file's own note.** Spots with no depth in the file show "Depth not given."
 - **It reads waypoints, routes and tracks.** It sends out waypoints only.
-- **Not yet tried on the water or on a real phone** as of build 2026.12.08.2. It was tested in a phone-sized browser with a test GPS position and stand-in chart pictures.
+- **Not yet tried on the water or on a real phone** as of build 2026.12.08.3. It was tested in a phone-sized browser with a test GPS position and stand-in chart pictures.
 
 Chart data: NOAA Office of Coast Survey. Map engine: Leaflet 1.9.4 (in `vendor/`).
