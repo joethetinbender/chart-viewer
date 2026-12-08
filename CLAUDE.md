@@ -6,7 +6,7 @@ Joe's words (12/8/2026): "could you build a lowrance or garmin type mapping thin
 
 ## Where things are
 - `index.html` - the screen: top bar, sheets (Spots, one spot, Files, Offline), styles.
-- `app.js` - everything else. `const BUILD` at the top: bump it every release, format YYYY.MM.DD.n, and the cache name in `sw.js` with it.
+- `app.js` - everything else. `const BUILD` at the top: bump it every release, format YYYY.MM.DD.n, and with it the cache name and `app.js?v=` in `sw.js` and the `app.js?v=` in `index.html` (GitHub Pages lets browsers keep old files 10 minutes; the version on the address beats that).
 - `sw.js` - keeps the app and chart pieces on the phone (cache `cv-tiles-v1` for chart pieces).
 - `manifest.json`, `icons/` - home screen app.
 - `vendor/leaflet.*` - Leaflet 1.9.4, kept here so the app works with no signal.
