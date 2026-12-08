@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2236">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spot Chart">
+<title>Spot Chart</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+/* Spot Chart: open GPX fishing spots on a NOAA chart, on a phone, offshore.
+   Night-boat colours: deep navy panels, white text, orange for the one thing that matters. */
+:root{--navy:#0d2236;--navy2:#16324d;--line:#2b4c6d;--ink:#f3f7fb;--dim:#a9bdd1;--hot:#ff8a1f;--wreck:#c0392b;--reef:#8e44ad;--ledge:#1f78c8;--other:#e67e22;--track:#ff3fa4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--navy);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--navy2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+button.on{background:var(--hot);border-color:var(--hot);color:#111}
+input,select{background:#0a1a2a;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px}
+#bar{position:fixed;top:0;left:0;right:0;z-index:1000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));background:var(--navy);border-bottom:1px solid var(--line);}
+#bar h1{font-size:17px;margin:0 6px 0 2px;white-space:nowrap;font-weight:700}
+#bar button{flex:1 0 auto;font-size:15px;padding:0 10px}
+@media(max-width:600px){#bar h1{display:none}#bar button{font-size:14px;min-height:42px;padding:0 6px}}
+#map{position:fixed;left:0;right:0;bottom:0;top:var(--barH,57px);background:#cfe3ee}
+.sheet{position:fixed;z-index:1001;left:0;right:0;bottom:0;max-height:62vh;display:none;flex-direction:column;background:var(--navy);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));box-shadow:0 -8px 30px #0008}
+.sheet.open{display:flex}
+.sheet h2{font-size:18px;margin:0;flex:1}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sbody{overflow-y:auto;-webkit-overflow-scrolling:touch}
+@media(min-width:900px){.sheet{top:var(--barH,57px);right:auto;width:380px;max-height:none;border-radius:0;border-top:0;border-right:1px solid var(--line)}#card{left:auto;right:12px;bottom:12px;width:380px;border-radius:16px;border:1px solid var(--line)}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{min-height:36px;border-radius:18px;font-size:14px}
+.spot{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.spot:active{background:var(--navy2)}
+.spot b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spot small{color:var(--dim)}
+.spot .d{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.muted{color:var(--dim);font-size:14px}
+.big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0;font-variant-numeric:tabular-nums}
+.kv span:nth-child(odd){color:var(--dim)}
+#nav{position:fixed;z-index:999;left:50%;transform:translateX(-50%);top:calc(var(--barH,57px) + 8px);display:none;align-items:center;gap:10px;background:var(--hot);color:#111;border-radius:14px;padding:6px 6px 6px 14px;font-weight:700;box-shadow:0 4px 16px #0006;max-width:calc(100vw - 16px)}
+#nav.open{display:flex}
+#nav button{flex:none;background:#111;color:#fff;border:0;min-height:38px}
+#toast{position:fixed;z-index:1100;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#000d;color:#fff;padding:10px 16px;border-radius:12px;display:none;max-width:90vw;text-align:center}
+.pin{width:26px;height:26px}
+.pin svg{width:26px;height:26px;filter:drop-shadow(0 1px 2px #0009)}
+.pin.sel svg{transform:scale(1.35)}
+.lbl{display:none}
+.showlbl .lbl{display:block;background:#0d2236e0;color:#fff;border:0;box-shadow:none;font-size:12px;padding:1px 5px;border-radius:5px}
+.showlbl .lbl::before{display:none}
+.boat{width:30px;height:30px}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{font-size:11px}
+progress{width:100%;height:14px;accent-color:var(--hot)}
+.drop{position:fixed;inset:0;z-index:2000;background:#0d2236d0;display:none;align-items:center;justify-content:center;font-size:24px;font-weight:700;border:4px dashed var(--hot)}
+.drop.open{display:flex}
+#empty{position:fixed;z-index:998;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--navy);border:1px solid var(--line);border-radius:16px;padding:18px 20px;width:min(360px,90vw);text-align:center;box-shadow:0 8px 30px #0007}
+#empty p{margin:6px 0 14px;color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar">
+  <h1>Spot Chart</h1>
+  <button id="bOpen" title="Open a GPX file">Open GPX</button>
+  <button id="bList">Spots</button>
+  <button id="bGps">GPS</button>
+  <button id="bMark">Mark spot</button>
+  <button id="bMeasure">Measure</button>
+  <button id="bOffline">Offline</button>
+  <button id="bFiles">Files</button>
+  <input id="file" type="file" multiple hidden>
+</div>
+<div id="map" role="application" aria-label="Chart"></div>
+<div id="nav"><span id="navText"></span><button id="navStop">Stop</button></div>
+
+<div id="empty">
+  <div class="big">No spots loaded</div>
+  <p>Open a GPX file. Spots stay on this phone after that, no card needed.</p>
+  <button id="bOpen2" class="on">Open GPX</button>
+</div>
+
+<section class="sheet" id="list" aria-label="Spots">
+  <div class="shead"><h2>Spots <span id="count" class="muted"></span></h2><button data-close>Close</button></div>
+  <div class="row"><input id="q" type="search" placeholder="Search name or notes" style="flex:1 1 160px"></div>
+  <div class="row" id="chips"></div>
+  <div class="row" style="align-items:center">
+    <span class="muted">Depth ft</span>
+    <input id="dmin" inputmode="numeric" placeholder="min" style="width:76px">
+    <input id="dmax" inputmode="numeric" placeholder="max" style="width:76px">
+    <select id="sort" style="flex:1 1 120px"><option value="depth">Shallow first</option><option value="dist">Closest first</option><option value="name">By name</option><option value="file">File order</option></select>
+  </div>
+  <div class="sbody" id="spots"></div>
+</section>
+
+<section class="sheet" id="card" aria-label="Spot"></section>
+
+<section class="sheet" id="files" aria-label="Files">
+  <div class="shead"><h2>Files</h2><button data-close>Close</button></div>
+  <div class="sbody" id="fileList"></div>
+  <p class="muted">Files are kept on this phone only. Nobody else sees them.</p>
+</section>
+
+<section class="sheet" id="offline" aria-label="Offline charts">
+  <div class="shead"><h2>Offline charts</h2><button data-close>Close</button></div>
+  <div class="sbody">
+    <p class="muted" style="margin-top:0">Save the chart for an area onto this phone, at the dock, on Wi-Fi. Offshore with no signal it still shows. Anywhere you have already looked at while online is saved too.</p>
+    <div class="row">
+      <select id="oArea" style="flex:1 1 200px"><option value="spots">Around all my spots</option><option value="view">What is on the screen now</option></select>
+      <select id="oZoom" style="flex:1 1 140px"></select>
+    </div>
+    <p id="oEst" class="big" style="margin:6px 0"></p>
+    <p id="oNote" class="muted"></p>
+    <div class="row"><button id="oGo" class="on">Save for offline</button><button id="oStop" hidden>Stop</button><button id="oClear">Delete saved charts</button></div>
+    <progress id="oProg" value="0" max="1" hidden></progress>
+    <p id="oStat" class="muted"></p>
+  </div>
+</section>
+
+<div class="drop" id="drop">Drop GPX file</div>
+<div id="toast"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
