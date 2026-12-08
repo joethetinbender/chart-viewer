@@ -1,5 +1,5 @@
 // Spot Chart service worker: keeps the app and the chart pieces on the phone so it works with no signal.
-const APP_CACHE = 'cv-app-2026.12.08.1';
+const APP_CACHE = 'cv-app-2026.12.08.2';
 const TILE_CACHE = 'cv-tiles-v1';
 const APP_FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 
@@ -13,7 +13,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
   // Chart pieces: saved copy first; otherwise fetch, keep it, and hand it over.
-  if (url.hostname === 'gis.charttools.noaa.gov' && url.pathname.includes('/tile/')) {
+  if (url.hostname === 'gis.charttools.noaa.gov' && url.pathname.endsWith('/MaritimeChartService/MapServer/export')) {
     e.respondWith((async () => {
       const c = await caches.open(TILE_CACHE);
       const hit = await c.match(e.request.url);

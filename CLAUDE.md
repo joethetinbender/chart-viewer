@@ -10,7 +10,7 @@ Joe's words (12/8/2026): "could you build a lowrance or garmin type mapping thin
 - `sw.js` - keeps the app and chart pieces on the phone (cache `cv-tiles-v1` for chart pieces).
 - `manifest.json`, `icons/` - home screen app.
 - `vendor/leaflet.*` - Leaflet 1.9.4, kept here so the app works with no signal.
-- Chart: NOAA Chart Display Service WMTS, GoogleMapsCompatible tiles, address in `TILE` in app.js.
+- Chart: NOAA Chart Display Service, `MCS/NOAAChartDisplay/.../MaritimeChartService/MapServer/export`, one call per square, depths in feet; `tileUrl()` in app.js. The WMTS/cached tile paths of `MarineChart_Services/NOAACharts` answer 400/404 (checked 12/8/2026): don't switch back.
 - Saved on the phone (localStorage): `spotChart.files`, `spotChart.home`, `spotChart.view`, `spotChart.ui`. Keep these names, or people lose their spots.
 - Tests: a playwright script outside the repo; to test, serve the folder (`python -m http.server`), load a GPX, check `window.spotChart`.
 

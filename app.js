@@ -1,7 +1,18 @@
 // Spot Chart: GPX spots on a NOAA chart. Build number below; bump it every release (YYYY.MM.DD.n).
 {
-const BUILD = '2026.12.08.1';
-const TILE = 'https://gis.charttools.noaa.gov/arcgis/rest/services/MarineChart_Services/NOAACharts/MapServer/WMTS/tile/1.0.0/MarineChart_Services_NOAACharts/default/GoogleMapsCompatible/{z}/{y}/{x}.png';
+const BUILD = '2026.12.08.2';
+// NOAA Chart Display Service (ENC drawn like a paper chart), asked for one square at a time.
+// Its cached tile path answers 400/404, so each piece is drawn by its export call. Depths in feet (DisplayDepthUnits 2).
+const CHART = 'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export';
+const PX = (window.devicePixelRatio || 1) > 1.5 ? 512 : 256;
+const DISPLAY = encodeURIComponent(JSON.stringify({ECDISParameters: {version: '10.9', DynamicParameters: {Parameter: [{name: 'DisplayDepthUnits', value: 2}]}}}));
+const WORLD = 20037508.342789244;
+function tileUrl(z, x, y) {
+  const size = 2 * WORLD / 2 ** z;
+  const x0 = -WORLD + x * size, y1 = WORLD - y * size;
+  const b = [x0, y1 - size, x0 + size, y1].map(v => v.toFixed(2)).join(',');
+  return `${CHART}?bbox=${b}&bboxSR=3857&imageSR=3857&size=${PX},${PX}&format=png&transparent=false&f=image&display_params=${DISPLAY}`;
+}
 const TILE_CACHE = 'cv-tiles-v1';
 const KEY_FILES = 'spotChart.files', KEY_HOME = 'spotChart.home', KEY_VIEW = 'spotChart.view', KEY_UI = 'spotChart.ui';
 const MINE = 'mine';
@@ -111,7 +122,8 @@ const v0 = load(KEY_VIEW, null);
 const map = L.map('map', {zoomControl: false, worldCopyJump: true, tap: true}).setView(v0 ? [v0.lat, v0.lon] : [28.42, -80.35], v0 ? v0.z : 9);
 L.control.zoom({position: 'bottomright'}).addTo(map);
 L.control.scale({position: 'bottomleft', metric: false, imperial: true, maxWidth: 140}).addTo(map);
-const chart = L.tileLayer(TILE, {maxZoom: 18, maxNativeZoom: 18, attribution: 'Chart: NOAA Chart Display Service · Not for navigation'}).addTo(map);
+const NoaaLayer = L.TileLayer.extend({getTileUrl: c => tileUrl(c.z, c.x, c.y)});
+const chart = new NoaaLayer('', {maxZoom: 18, maxNativeZoom: 18, attribution: 'Chart: NOAA Chart Display Service · Not for navigation'}).addTo(map);
 let tileErrors = 0;
 chart.on('tileerror', () => { if (++tileErrors === 8 && !navigator.onLine) toast('No signal: showing only the chart saved on this phone.'); });
 map.on('moveend', () => { const c = map.getCenter(); save(KEY_VIEW, {lat: c.lat, lon: c.lng, z: map.getZoom()}); });
@@ -438,7 +450,7 @@ function tileList(b, zMax) {
   const out = [];
   for (let z = 6; z <= zMax; z++) {
     const x0 = lon2x(b.getWest(), z), x1 = lon2x(b.getEast(), z), y0 = lat2y(b.getNorth(), z), y1 = lat2y(b.getSouth(), z);
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) out.push(TILE.replace('{z}', z).replace('{y}', y).replace('{x}', x));
+    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) out.push(tileUrl(z, x, y));
   }
   return out;
 }
@@ -502,6 +514,6 @@ $('bOffline').addEventListener('click', () => { if ($('offline').classList.conta
 drawSpots(); drawHome();
 if (!v0) fitAll();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.spotChart = {BUILD, files: () => files, parseGpx, toGpx, tileList, distNm, bearing, fmtPos, markAt, map};
+window.spotChart = {BUILD, tileUrl, files: () => files, parseGpx, toGpx, tileList, distNm, bearing, fmtPos, markAt, map};
 console.log('Spot Chart build', BUILD);
 }
