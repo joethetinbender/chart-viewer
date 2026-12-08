@@ -4,6 +4,8 @@ A phone web app for Joe, his son and the guys he fishes with: open GPX spots on 
 
 Joe's words (12/8/2026): "could you build a lowrance or garmin type mapping thing for us to open and look at files like that?" / "my son and the guys I fish with are a bit absent minded at times and would probably leave the card in the truck. I'd look cool if I had it on my phone as well." / "can we add spots on the map if we come across a great location?"
 
+Joe, 12/8/2026, on seeing it live (build 2026.12.08.5): "wow!   great job!   that is badass"
+
 ## Where things are
 - `index.html` - the screen: top bar, sheets (Spots, one spot, Files, Offline), styles.
 - `app.js` - everything else. `const BUILD` at the top: bump it every release, format YYYY.MM.DD.n, and with it the cache name and `app.js?v=` in `sw.js` and the `app.js?v=` in `index.html` (GitHub Pages lets browsers keep old files 10 minutes; the version on the address beats that).
