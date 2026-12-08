@@ -1,5 +1,5 @@
 // Spot Chart service worker: keeps the app and the chart pieces on the phone so it works with no signal.
-const APP_CACHE = 'cv-app-2026.12.08.3';
+const APP_CACHE = 'cv-app-2026.12.08.4';
 const TILE_CACHE = 'cv-tiles-v1';
 const APP_FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'vendor/leaflet.js', 'vendor/leaflet.css', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png'];
 

@@ -1,6 +1,6 @@
 // Spot Chart: GPX spots on a NOAA chart. Build number below; bump it every release (YYYY.MM.DD.n).
 {
-const BUILD = '2026.12.08.3';
+const BUILD = '2026.12.08.4';
 // NOAA Chart Display Service (ENC drawn like a paper chart), asked for one square at a time.
 // Its cached tile path answers 400/404, so each piece is drawn by its export call. Depths in feet (DisplayDepthUnits 2).
 const CHART = 'https://gis.charttools.noaa.gov/arcgis/rest/services/MCS/NOAAChartDisplay/MapServer/exts/MaritimeChartService/MapServer/export';
@@ -119,8 +119,9 @@ const origin = () => fix ? {lat: fix.lat, lon: fix.lon, what: 'boat'} : home ? {
 const barFit = () => document.documentElement.style.setProperty('--barH', $('bar').getBoundingClientRect().height + 'px');
 barFit(); new ResizeObserver(() => { barFit(); map?.invalidateSize?.(); }).observe($('bar'));
 const v0 = load(KEY_VIEW, null);
-const map = L.map('map', {zoomControl: false, worldCopyJump: true, tap: true}).setView(v0 ? [v0.lat, v0.lon] : [28.42, -80.35], v0 ? v0.z : 9);
+const map = L.map('map', {zoomControl: false, worldCopyJump: true, tap: true, attributionControl: false}).setView(v0 ? [v0.lat, v0.lon] : [28.42, -80.35], v0 ? v0.z : 9);
 L.control.zoom({position: 'bottomright'}).addTo(map);
+L.control.attribution({prefix: false}).addTo(map);
 L.control.scale({position: 'bottomleft', metric: false, imperial: true, maxWidth: 140}).addTo(map);
 const NoaaLayer = L.TileLayer.extend({getTileUrl: c => tileUrl(c.z, c.x, c.y)});
 const chart = new NoaaLayer('', {maxZoom: 18, maxNativeZoom: 18, attribution: 'Chart: NOAA Chart Display Service · Not for navigation'}).addTo(map);
